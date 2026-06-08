@@ -24,7 +24,7 @@
       },
       {
         "signature": "notifyRewardAmount(uint256)",
-        "actor": "actor",
+        "actor": "admin",
         "mode": "normal"
       },
       {

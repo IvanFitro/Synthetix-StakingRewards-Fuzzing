@@ -26,7 +26,17 @@ abstract contract Setup is BaseSetup, ActorManager, AssetManager, Utils {
             address(this),
             address(_newAsset(18)),
             address(_newAsset(18))
-        ); // TODO: Add parameters here
+        );
+
+        //actors
+        _addActor(address(0x1234));
+        _addActor(address(0x5678));
+        _addActor(address(0x9ABC));
+
+        address[] memory approvalArray = new address[](1);
+        approvalArray[0] = address(stakingRewards);
+        _finalizeAssetDeployment(_getActors(), approvalArray, type(uint88).max); 
+
     }
 
     /// === MODIFIERS === ///

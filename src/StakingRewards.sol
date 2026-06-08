@@ -68,10 +68,11 @@ contract StakingRewards is IStakingRewards, RewardsDistributionRecipient, Reentr
     mapping(address => uint256) public rewards;
 
     uint256 private _totalSupply;
-    mapping(address => uint256) private _balances;
+    mapping(address => uint256) public _balances; //@audit-info private
 
     /* ========== CONSTRUCTOR ========== */
 
+    //@audit-issue not checking _rewardsToken != _stakingToken
     constructor(
         address _owner,
         address _rewardsDistribution,
@@ -149,7 +150,9 @@ contract StakingRewards is IStakingRewards, RewardsDistributionRecipient, Reentr
 
     /* ========== RESTRICTED FUNCTIONS ========== */
 
+    //@audit reward can be 0
     function notifyRewardAmount(uint256 reward) external override onlyRewardsDistribution updateReward(address(0)) {
+        //@audit if reward < rewardsDuration will be truncated to 0
         if (block.timestamp >= periodFinish) {
             rewardRate = reward.div(rewardsDuration);
         } else {
@@ -171,6 +174,7 @@ contract StakingRewards is IStakingRewards, RewardsDistributionRecipient, Reentr
     }
 
     // End rewards emission earlier
+    //@audit-issue new timestamp never can be less than the current periodFinish if not notifyRewardAmount() and updateReward() will revert
     function updatePeriodFinish(uint timestamp) external onlyOwner {
         periodFinish = timestamp;
     }
